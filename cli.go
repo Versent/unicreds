@@ -51,8 +51,13 @@ func (tw *TableWriter) Render() error {
 	switch tw.tableFormat {
 	case TableFormatTerm:
 		table := tablewriter.NewWriter(tw.wr)
-		table.SetHeader(tw.headers)
-		table.AppendBulk(tw.rows)
+		// Convert []string to []any
+		headerAny := make([]any, len(tw.headers))
+		for i, h := range tw.headers {
+			headerAny[i] = h
+		}
+		table.Header(headerAny...)
+		table.Bulk(tw.rows)
 		table.Render()
 	case TableFormatCSV:
 		w := csv.NewWriter(tw.wr)
